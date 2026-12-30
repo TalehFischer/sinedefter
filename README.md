@@ -4,7 +4,7 @@ Azərbaycan dilində söz izahları əsasında oynanılan interaktiv viktorina.
 
 ## Layihənin vəziyyəti
 
-İlkin oyun prototipi hazırlanıb. Bu versiyada Azərbaycan dilinin izahlı lüğətindən seçilmiş 30 sual var (hər hərfə bir); hər cavab maksimum 8 hərfdir. Daha geniş sual bankı, təsdiqlənmiş sinonimlər və dəst redaktoru növbəti mərhələlərdə əlavə olunacaq.
+Sual bankında 1 500 qeyd (hər hərfə 50) var: 1 475-i izahlı lüğətdən, 25-i isə J hərfi üçün digər dillərdən transliterasiya edilmiş sözlərdir. Hər cavab maksimum 8 hərfdir. Hər yeni turda seçilmiş hərflərin hər biri üçün təsadüfi sual götürülür; əvvəlki turdakı sözlər təkrarlanmır. Hərfləri ayrıca seçmək mümkündür. Lüğətin avtomatik çıxarılmış mətnində mümkün OCR və kodlaşdırma səhvləri üçün əlavə redaktə davam edə bilər; təsdiqlənmiş sinonimlər və hazır dəst redaktoru növbəti mərhələlərdir.
 
 ## Sənədlər
 
@@ -14,7 +14,7 @@ Azərbaycan dilində söz izahları əsasında oynanılan interaktiv viktorina.
 
 ## Hədəf
 
-Fərdi və aparıcı rejimlərində işləyən, 30 hərf və 7 dəqiqəlik taymer əsasında qurulan, qeydiyyatsız və backendsiz veb oyunu. Hazır olduqda GitHub Pages vasitəsilə yayımlanacaq.
+Fərdi və aparıcı rejimlərində işləyən, 30 hərf və 7 dəqiqəlik taymer əsasında qurulan, qeydiyyatsız və backendsiz veb oyunu. [GitHub Pages-də oynamaq](https://talehfischer.github.io/sinedefter/).
 
 ## Lokal işə salma
 
