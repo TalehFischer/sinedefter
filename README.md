@@ -4,12 +4,13 @@ Azərbaycan dilində söz izahları əsasında oynanılan interaktiv viktorina.
 
 ## Layihənin vəziyyəti
 
-İlkin oyun prototipi hazırlanıb. Bu versiyada 30 nümunə sual var; tam sual bankı və dəst redaktoru növbəti mərhələlərdə əlavə olunacaq.
+İlkin oyun prototipi hazırlanıb. Bu versiyada Azərbaycan dilinin izahlı lüğətindən seçilmiş 30 sual var (hər hərfə bir); hər cavab maksimum 8 hərfdir. Daha geniş sual bankı, təsdiqlənmiş sinonimlər və dəst redaktoru növbəti mərhələlərdə əlavə olunacaq.
 
 ## Sənədlər
 
 - [Game Design & Technical Requirements v1.0](./Sinedefter_GDD_v1.0.md)
 - [Codex üçün layihə qaydaları](./AGENTS.md)
+- [Sual bankının mənbə və seçim qaydaları](./QUESTION_BANK.md)
 
 ## Hədəf
 
