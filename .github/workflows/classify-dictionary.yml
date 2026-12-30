@@ -16,8 +16,11 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install pyarrow==19.0.1
-      - run: python scripts/classify_dictionary.py --emit-compressed
+      - run: python scripts/classify_dictionary.py --output /tmp/word-metadata.json --emit-compressed
       - uses: actions/upload-artifact@v4
         with:
           name: word-metadata
-          path: public/dictionaries/word-metadata.json
+          path: /tmp/word-metadata.json
+      - name: Verify committed word metadata
+        run: cmp /tmp/word-metadata.json public/dictionaries/word-metadata.json
+

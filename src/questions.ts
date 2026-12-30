@@ -1,10 +1,13 @@
+import {attachWordProfiles,type WordProfile} from './word-profile.ts';
+
 export const LETTERS = [..."ABCÇDEƏFGHXİJKQLMNOÖPRSŞTUÜVYZ"];
 export const MAX_WORD_LENGTH = 10;
 export interface DictionarySource { volume: 1|2|3|4; pdfPage: number; year: 2006 }
 export interface TransliterationSource { language: string; original: string }
-export interface Question { letter: string; prompt: string; answer: string; accepted: string[]; source?: DictionarySource; transliteration?: TransliterationSource }
+export interface Question { letter: string; prompt: string; answer: string; accepted: string[]; source?: DictionarySource; transliteration?: TransliterationSource; profile?: WordProfile }
 
 export const DICTIONARY_FILES = ['volume-1.json','volume-2.json','volume-3.json','volume-4.json','transliterations.json'] as const;
+export const WORD_METADATA_FILE = 'word-metadata.json';
 const normalizeWord = (word:string)=>word.normalize('NFC').trim().toLocaleLowerCase('az-AZ');
 function object(value:unknown):Record<string,unknown>{
   if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Lüğət faylının strukturu etibarsızdır');
@@ -59,16 +62,16 @@ export function createQuestionPool(dictionaries:readonly unknown[], transliterat
 /** Load the dictionary data at runtime, revalidating the files each page visit. */
 export async function loadQuestionBank(baseUrl:string,fetcher:typeof fetch=fetch):Promise<Question[]> {
   const base=baseUrl.endsWith('/')?baseUrl:baseUrl+'/';
-  const payloads=await Promise.all(DICTIONARY_FILES.map(async file=>{
+  const payloads=await Promise.all([...DICTIONARY_FILES,WORD_METADATA_FILE].map(async file=>{
     const response=await fetcher(base+'dictionaries/'+file,{cache:'no-cache'});
     if(!response.ok)throw new Error('Lüğət faylı yüklənmədi: '+file);
     return response.json() as Promise<unknown>;
   }));
-  return createQuestionPool(payloads.slice(0,4),payloads[4]);
+  return attachWordProfiles(createQuestionPool(payloads.slice(0,4),payloads[4]),payloads[5]);
 }
 
 /** Select a randomized question for each selected letter from the loaded corpus. */
-export function selectRound(bank:readonly Question[],letters:readonly string[]=LETTERS,previousAnswers:readonly string[]=[],random:()=>number=Math.random):Question[] {
+export function selectRound(bank:readonly Question[],letters:readonly string[]=LETTERS,previousAnswers:readonly string[]=[],random:()=>number=Math.random,preferFamiliar=false):Question[] {
   const requested=new Set(letters);
   if(!requested.size||[...requested].some(letter=>!LETTERS.includes(letter)))throw new Error('Hərf seçimi etibarsızdır');
   const previous=new Set(previousAnswers.map(normalizeWord));
@@ -76,7 +79,14 @@ export function selectRound(bank:readonly Question[],letters:readonly string[]=L
     const pool=bank.filter(question=>question.letter===letter);
     if(!pool.length)throw new Error(`Sual tapılmadı: ${letter}`);
     const alternatives=pool.filter(q=>!previous.has(q.answer));
-    const choices=alternatives.length?alternatives:pool;
+    let choices=alternatives.length?alternatives:pool;
+    if(preferFamiliar){
+      const daily=choices.filter(q=>q.profile?.level===1),general=choices.filter(q=>q.profile?.level===2);
+      // Ordinary mode prioritizes conversational words without eliminating general ones.
+      if(daily.length&&general.length)choices=random()<0.75?daily:general;
+      else if(daily.length)choices=daily;
+      else if(general.length)choices=general;
+    }
     return choices[Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)))];
   });
 }

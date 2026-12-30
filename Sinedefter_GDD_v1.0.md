@@ -130,8 +130,8 @@ Aparıcı rejimi onlayn multiplayer deyil: aparıcı və iştirakçılar eyni m�
 ### 4.1. Məzmun tələbləri
 
 - Standart suallar yalnız söz izahı formatında olmalıdır.
-- Tarix, coğrafiya, kino və digər kateqoriyalara ayrıca sual-rejimləri ilk versiyada nəzərdə tutulmur.
-- Çətinlik səviyyəsi filtrləri yoxdur; müxtəlif çətinlikdə sözlər qarışıq təqdim olunur.
+- Sözün işlənmə tezliyi və təsvirin tanınma səviyyəsinə əsaslanan gündəlik, ümumi, çətin və nadir səviyyələr, ayrıca mövzu filtri əlavə edilir.
+- Standart oyun yalnız gündəlik və ümumi səviyyələri seçir; 75% gündəlik, 25% ümumi prioriteti hər iki səviyyə mövcud olduqda tətbiq olunur.
 - Sözlərin və mənaların mənbəyi istifadəçinin təqdim etdiyi Azərbaycan dilinin izahlı lüğətinin dörd cildidir (Bakı, “Şərq-Qərb”, 2006).
 - Maksimum cavab uzunluğu 10 Unicode hərfi; cavab bir söz olmalıdır. Əvvəlki 8 hərf və hər hərfə 50 sual məhdudiyyəti istifadəçinin yeni tələbi ilə əvəz edilib.
 - Lüğət mətnindən oyun üçün uyğun söz və tam izahlar seçilir, cild və PDF səhifəsi saxlanılır. Az mənbə sözü olan hərflərdə istifadəçinin icazəsi ilə digər dillərdən transliterasiyalar ayrıca siyahıda saxlanıla və onlara orijinal izah yazıla bilər.
@@ -142,7 +142,7 @@ Aparıcı rejimi onlayn multiplayer deyil: aparıcı və iştirakçılar eyni m�
 
 ### 4.2. Təsadüfi tur
 
-- Lüğətin dörd cildindən çıxarılmış strukturlaşdırılmış məlumatlar `public/dictionaries/volume-1.json` … `volume-4.json` fayllarında, ayrıca transliterasiyalar `transliterations.json` faylında saxlanılır.
+- Lüğətin dörd cildindən çıxarılmış strukturlaşdırılmış məlumatlar `public/dictionaries/volume-1.json` … `volume-4.json` fayllarında, ayrıca transliterasiyalar `transliterations.json` və sözlərin səviyyə/mövzusu `word-metadata.json` faylında saxlanılır.
 - Səhifə açıldıqda oyun JSON fayllarını GitHub Pages-dən oxuyur və hərf/uzunluq meyarları əsasında uyğun sual pool-u yaradır. Əvvəlcədən 50 söz/hərf limiti yoxdur.
 - Başla/Yeni tur əməliyyatında seçilmiş hərflərin hər biri üçün həmin pool-dan təsadüfi bir söz və izah seçilir; mümkün olduqda əvvəlki turdakı söz təkrarlanmır.
 - Seçilmiş suallar tur boyunca dəyişməz qalır; pas, geri al və səhifə yenilənməsi aktiv sessiyanın yeni sual yaratmasına səbəb olmamalıdır. Yenidən başlat eyni dəsti saxlayır.
@@ -159,7 +159,7 @@ Aparıcı rejimi onlayn multiplayer deyil: aparıcı və iştirakçılar eyni m�
 - Həm fərdi, həm də aparıcı rejimi xüsusi dəstlər ilə işləyir.
 - Dəst lokal yaddaşda saxlanılır; JSON ixrac/import ilə başqa cihazda köçürülə bilər.
 - JSON idxalı etibarsız sxem və ya normaya uyğun olmayan məlumat aşkar etdikdə aydın xəta göstərir, mövcud dəstləri dəyişdirmir.
-- Hazır dəstlər vasitəsilə mövzulu turlar gələcəkdə hazırlanmış məzmun kimi istifadə oluna bilər. MVP-də avtomatik kateqoriya filtrləri yoxdur.
+- Hazır dəstlər vasitəsilə mövzulu turlar gələcəkdə hazırlanmış məzmun kimi istifadə oluna bilər. Mövzu filtrlərinin ilkin avtomatik tasnifatı əlavə edilib; hazır dəstlər ayrıca funksiyadır.
 
 ## 5. İstifadəçi interfeysi və dizayn
 
@@ -374,7 +374,7 @@ Mərhələlərdə demo üçün az miqdarda orijinal, yoxlanılmış nümunə sua
 - Aparıcının ekranından ayrı iştirakçı/TV ekranının sinxronizasiyası.
 - Backend və mərkəzi database.
 - Online leaderboard, hesab və tarixçə sinxronizasiyası, anti-cheat.
-- Avtomatik kateqoriya və çətinlik seçimləri.
+- Avtomatik kateqoriya və söz səviyyəsinin semantik dəqiqliyini artırmaq.
 - Cihaz üzrə sual təkrarlarını azaltmaq (gələcək üçün qeyd edilib).
 - Nəticə kartının şəkil kimi ixracı və sosial paylaşım.
 - Çoxdilli interfeys.
@@ -392,5 +392,5 @@ Mərhələlərdə demo üçün az miqdarda orijinal, yoxlanılmış nümunə sua
 
 ## 11. Codex üçün icra təlimatı
 
-Bu sənədi layihənin əsas tələb mənbəyi kimi istifadə et. Hər mərhələnin sonunda işlək build və test nəticələri yarat. Qəbul meyarlarına və scope-a riayət et; əlavə hesab, backend, online multiplayer və kateqoriya sistemləri qurma. Tələblərdə ziddiyyət, mənbə hüququ, qeyri-müəyyənlik və ya konkret platforma məhdudiyyəti varsa, fərziyyəni sənədləşdir və funksiyaya başlamadan əvvəl sahibinə bildir. İstifadəçi tərəfindən təsdiqlənmiş məzmunu avtomatik olaraq dəyişdirmə.
+Bu sənədi layihənin əsas tələb mənbəyi kimi istifadə et. Hər mərhələnin sonunda işlək build və test nəticələri yarat. Qəbul meyarlarına və scope-a riayət et; əlavə hesab, backend, online multiplayer qurma; yalnız sahibin təsdiqlədiyi səviyyə/mövzu filtrlərini saxla. Tələblərdə ziddiyyət, mənbə hüququ, qeyri-müəyyənlik və ya konkret platforma məhdudiyyəti varsa, fərziyyəni sənədləşdir və funksiyaya başlamadan əvvəl sahibinə bildir. İstifadəçi tərəfindən təsdiqlənmiş məzmunu avtomatik olaraq dəyişdirmə.
 

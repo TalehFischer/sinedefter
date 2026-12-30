@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {LETTERS,MAX_WORD_LENGTH,DICTIONARY_FILES,createQuestionPool,loadQuestionBank,selectRound} from '../src/questions.ts';
+import {LETTERS,MAX_WORD_LENGTH,DICTIONARY_FILES,WORD_METADATA_FILE,createQuestionPool,loadQuestionBank,selectRound} from '../src/questions.ts';
+import {attachWordProfiles,filterQuestionBank,TOPIC_OPTIONS} from '../src/word-profile.ts';
 import {start,mark,select,tick,remaining,togglePause,undo,submit,normalize,isExact,oneEdit,DURATION} from '../src/engine.ts';
 
 const payloads=DICTIONARY_FILES.map(name=>JSON.parse(readFileSync(new URL('../public/dictionaries/'+name,import.meta.url),'utf8')));
 const QUESTION_BANK=createQuestionPool(payloads.slice(0,4),payloads[4]);
+const metadata=JSON.parse(readFileSync(new URL('../public/dictionaries/'+WORD_METADATA_FILE,import.meta.url),'utf8'));
+const PROFILED_POOL=attachWordProfiles(QUESTION_BANK,metadata);
 const fixtureWords=["armud","bulud","cığır","çətir","dəftər","elçi","əlcək","fırça","güzgü","hədiyyə","xalça","ipək","jurnal","kitab","qapı","lampa","məktub","nağara","oturacaq","ördək","pəncərə","rəng","saat","şam","tərəzi","ulduz","üzük","vərəq","yarpaq","zəng"];
 const QUESTIONS=fixtureWords.map(word=>QUESTION_BANK.find(q=>q.answer===word));
 test('alphabet and dictionary-sourced questions',()=>{assert.equal(LETTERS.length,30);assert.equal(QUESTIONS.length,30);assert.deepEqual(QUESTIONS.map(q=>q.letter),LETTERS);assert.equal(new Set(LETTERS).size,30);assert(!LETTERS.includes('Ğ'));assert(!LETTERS.includes('I'));assert(LETTERS.includes('İ'));for(const q of QUESTIONS){assert(isExact(q,q.answer));assert(q.source && q.source.pdfPage>0 && q.source.year===2006);assert([...q.answer].length<=MAX_WORD_LENGTH);assert.equal(q.answer[0].toLocaleUpperCase('az-AZ'),q.letter);assert(/^[a-zçğıöşüəı]+$/u.test(q.answer))} });
@@ -56,13 +59,47 @@ test('loadQuestionBank fetches all dictionary files using deployment base path a
   const requests=[];
   const fake=async(url,options)=>{
     requests.push([url,options.cache]);
-    const idx=DICTIONARY_FILES.indexOf(url.split('/').at(-1));
-    return {ok:idx>=0,json:async()=>payloads[idx]};
+    const idx=[...DICTIONARY_FILES,WORD_METADATA_FILE].indexOf(url.split('/').at(-1));
+    return {ok:idx>=0,json:async()=>[...payloads,metadata][idx]};
   };
   const bank=await loadQuestionBank('/sinedefter/',fake);
-  assert.deepEqual(requests.map(r=>r[0]),DICTIONARY_FILES.map(f=>'/sinedefter/dictionaries/'+f));
+  assert.deepEqual(requests.map(r=>r[0]),[...DICTIONARY_FILES,WORD_METADATA_FILE].map(f=>'/sinedefter/dictionaries/'+f));
   assert(requests.every(r=>r[1]==='no-cache'));
   assert.equal(bank.length,QUESTION_BANK.length);
+  assert(bank.every(q=>q.profile));
   await assert.rejects(loadQuestionBank('/sinedefter/',async()=>({ok:false})));
+});
+test('full classification uses both real sources and covers every available word',()=>{
+  assert.equal(metadata.sources[0].rows,80000);assert.equal(metadata.sources[1].posts,150000);
+  assert.equal(metadata.entries.length,QUESTION_BANK.length);
+  assert(PROFILED_POOL.every(q=>q.profile));
+  const ordinary=filterQuestionBank(PROFILED_POOL,'standard');
+  assert(ordinary.length>1000&&ordinary.length<PROFILED_POOL.length);
+  assert(LETTERS.every(l=>ordinary.some(q=>q.letter===l)));
+  assert(ordinary.every(q=>q.profile.level<=2));
+  for(const word of ['biz','olacaq','rədd','var','fal','ulan','şəkli'])assert(!ordinary.some(q=>q.answer===word),word);
+  assert(PROFILED_POOL.find(q=>q.answer==='çay').profile.category==='nature');
+});
+test('usage and topic selection never silently substitutes rare or unrelated words',()=>{
+  const daily=filterQuestionBank(PROFILED_POOL,'daily');
+  assert(daily.every(q=>q.profile.level===1));
+  const food=filterQuestionBank(PROFILED_POOL,'standard','food');
+  assert(food.length>0&&food.every(q=>q.profile.category==='food'&&q.profile.level<=2));
+  const letters=LETTERS.filter(l=>food.some(q=>q.letter===l));
+  assert.deepEqual(selectRound(food,letters).map(q=>q.letter),letters);
+  assert.equal(filterQuestionBank(PROFILED_POOL,'all').length,PROFILED_POOL.length);
+  const missing={letter:'A',answer:'abc',prompt:'Məlumat yoxdur.',accepted:[]};
+  assert.equal(filterQuestionBank([missing],'standard').length,0);
+  assert.equal(filterQuestionBank([missing],'rare').length,1);
+});
+test('standard mode favors daily words while still selecting general ones and avoiding repeats',()=>{
+  const bank=filterQuestionBank(PROFILED_POOL,'standard');
+  const first=selectRound(bank,LETTERS,[],()=>0,true);
+  assert(first.every(q=>q.profile.level<=2));
+  const aDaily=selectRound(bank,['A'],[],()=>0,true)[0];
+  const aGeneral=selectRound(bank,['A'],[],()=>0.99,true)[0];
+  assert.equal(aDaily.profile.level,1);assert.equal(aGeneral.profile.level,2);
+  const next=selectRound(bank,LETTERS,first.map(q=>q.answer),()=>0,true);
+  assert(first.every((q,i)=>q.answer!==next[i].answer));
 });
 

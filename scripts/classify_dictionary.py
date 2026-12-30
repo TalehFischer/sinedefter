@@ -18,8 +18,6 @@ import tempfile
 import unicodedata
 import urllib.request
 
-from pyarrow import parquet
-
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DICTIONARIES = ROOT / "public" / "dictionaries"
 FREQUENCY_REVISION = "b4bfe4808437cd341f15854a19e0e24d46152ed7"
@@ -51,14 +49,31 @@ GENERAL_OVERRIDE = set("janr jaket jelatin jele jalüz jeton jandarm jokey jüri
 RISK = re.compile(r"\b(keçmişdə|köhnə|qədimdə|klasik ədəbiyyat|klassik ədəbiyyat|dialekt|məhəlli|çar rusiyasında|sovet dövründə|burjuaziya|inqilabi təqvim|xviii əsr|xvii əsr|orta əsrlərdə|təhqir|söyüş)\b")
 # Known homonymous or misleading clues identified while reviewing the game.
 # Preserve exact dictionary wording but remove these senses from the ordinary pool.
-RARE_SENSE = set("fal ox jironda jitiye jivçik jibye jibon jasp jerminal jips jivitsa jupan jurek jüs jüpon jartiyer javel juliklik jelonka jelonkaçı jirovka jmıx janrist jirondist".split())
+RARE_SENSE = set("fal ox jironda jitiye jivçik jibye jibon jasp jerminal jips jivitsa jupan jurek jüs jüpon jartiyer javel juliklik jelonka jelonkaçı jirovka jmıx janrist jirondist biz olacaq rədd var fikri nuh ları çin çuşka peysər şərəfsiz ulan rəsul gəlim gir vaz qal vurum yeyə alım şəkli kart".split())
 TOPIC_OVERRIDE = {
-    "armud":"food","alma":"food","çay":"food","qəhvə":"food","süd":"food","çörək":"food","pomidor":"food","qarpız":"food","nar":"food",
+    "armud":"food","alma":"food","çay":"nature","qəhvə":"food","süd":"food","çörək":"food","pomidor":"food","qarpız":"food","nar":"food",
     "telefon":"technology","kompüter":"technology","radio":"technology","fənər":"daily","lampa":"daily","paltar":"daily",
     "qapı":"daily","pəncərə":"daily","dəftər":"education","kitab":"education","jurnal":"culture","nağara":"culture","janr":"culture",
     "xəritə":"education","ulduz":"nature","üzük":"daily","yarpaq":"nature","bulud":"nature","ördək":"nature","balıq":"nature",
     "jilet":"daily","jaket":"daily","jakuzi":"daily","jalüz":"daily","jele":"food","jelatin":"food","jokey":"sports","jüri":"culture",
 }
+# Reviewed topic hints for recognizable headwords, supplementing clue cues.
+TOPIC_GROUPS = {
+    "food": "qəhvə süd pendir yumurta bal şəkər duz soğan sarımsaq pomidor kartof xiyar üzüm heyva portağal fındıq qoz düyü lobya noxud xörək yemək çörək plov şirə şirniyyat cem pivə zoğal çiyələk giləmeyvə mürəbbə meyvə tərəvəz yağ qaymaq qatıq ayran un xəmir makaron şorba ət balıqçı kələm badam armud pomidor şor turşu",
+    "nature": "günəş yağış külək hava dəniz dağ göl quş balıq ilan it pişik qurd eşşək inək keçi quzu cücə heyvan toyuq xoruz ceyran canavar öküz qoyun at bulud ulduz yarpaq çiçək lalə nərgiz ağac meşə təbiət səma üfüq payız yay yaz qış şaxta alov daş torpaq çəmən çöl arı kəpənək zəlzələ şimşək ildırım",
+    "health": "həkim aptek xəstə xəstəlik ağrı dərman göz qulaq burun ağız diş dil əl ayaq baş ürək qan dırnaq boyun qol barmaq kürək diz bel qarın sümük nəfəs xərçəng xəstəxana müalicə sağlamlıq yara hamilə həkimlik",
+    "technology": "kompüter telefon radio televizor kamera aparat cihaz texnika mühərrik generator elektrik robot proqram internet sistem ekran kabel siqnal düymə dinamika zavod mexanizm avadanlıq",
+    "sports": "futbol futbolçu stadion idman oyunçu yarış top komanda rəqib məşq güləş boks tennis qaçış atlet çempion hakim qolçu",
+    "culture": "jurnal janr şeir şair mahnı musiqi rəqs film teatr kino rəsm rəssam şəkil səhnə heykəl heykəltəraş muzey ədəbiyyat roman əsər nağara tar saz not konsert tamaşa aktyor rejissor bəstəkar ziyalı kitabxana",
+    "education": "məktəb sinif dərs müəllim müəllimə şagird tələbə qələm dəftər kitab xəritə coğrafiya cümlə imtahan təhsil universitet fənn elm əlifba rəqəm vergül lüğət tərcümə hesab misal sual cavab",
+    "transport": "avtomobil avtobus taksi gəmi qatar vağzal velosiped çarx təkər sürücü sərnişin nəqliyyat metro körpü yol təyyarə liman havaçı bilet lift",
+    "emotion": "sevgi sevinc kədər həsrət nifrət qorxu arzu ümid həyəcan təəccüb qəzəb məhəbbət kədərli xoşbəxt xoşbəxtlik səmimi vicdan hörmət səbir duyğu hiss zarafat zarafatsız təbəssüm peşmanlıq şad məmnun",
+    "society": "dövlət hökumət millət xalq cəmiyyət təşkilat qanun hüquq vəkil hakim məmur vəzifə iqtisadi vergi manat qəpik pul maaş qiymət bazar bank borc rüşvət rayon vətəndaş siyasi partiya şirkət əmək işçi işsizlik mükafat namizəd ordu əsgər şəhid həbs məhkəmə cinayət cərimə",
+    "daily": "ayaqqabı paltar çanta sabun stəkan fincan qab qutu bıçaq qaşıq çəngəl soba ütü qayçı palto kostyum köynək corab şalvar papaq çamadan yastıq yorğan xalça parça güzgü daraq qayış üzük sırğa çəkmə əlcək qapı pəncərə pilləkən nərdivan otaq ev divar stol masa stul oturacaq yataq lampa fənər çətir kağız dəmir kilid açar vedrə təmizlik pərdə poçt məktub dükan mağaza hamam",
+}
+for category, words in TOPIC_GROUPS.items():
+    for word in words.split():
+        TOPIC_OVERRIDE.setdefault(word, category)
 def norm(word):
     return unicodedata.normalize("NFC", word.translate(str.maketrans({"I":"ı","İ":"i"})).lower().strip())
 def download(url, target):
@@ -78,6 +93,7 @@ def dictionary_entries():
                 entries.setdefault(word, (row[1], file.name == "transliterations.json"))
     return entries
 def corpus_counts(path, words):
+    from pyarrow import parquet
     table = parquet.read_table(path)
     cols = {name.lower(): name for name in table.column_names}
     word_col, count_col = cols["word"], cols["frequency"]
@@ -182,3 +198,4 @@ def main():
             print(f"METADATA_CHUNK {i+1}/{len(chunks)} {chunk}")
 if __name__ == "__main__":
     main()
+
