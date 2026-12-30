@@ -1,0 +1,35 @@
+export const LETTERS = [..."ABCÇDEƏFGHXİJKQLMNOÖPRSŞTUÜVYZ"];
+export interface Question { letter: string; prompt: string; answer: string; accepted: string[] }
+const rows = [
+["A","Ağacda yetişən, adətən yumru və şirəli olan meyvə.","alma"],
+["B","Havada toplanmış və səmada görünən su damcıları və ya buz hissəcikləri kütləsi.","bulud"],
+["C","Piyada keçmək üçün yaranmış dar torpaq yolu.","cığır"],
+["Ç","Yağışdan qorunmaq üçün açılıb bağlanan əl aləti.","çətir"],
+["D","Yazmaq və qeyd aparmaq üçün birləşdirilmiş vərəqlər toplusu.","dəftər"],
+["E","Görməni yaxşılaşdırmaq və ya gözləri qorumaq üçün çərçivəyə yerləşdirilmiş şüşələr.","eynək"],
+["Ə","Əli və barmaqları örtən geyim əşyası.","əlcək"],
+["F","Boya çəkmək və ya təmizləmək üçün saplı, tüklü alət.","fırça"],
+["G","Qarşısındakı əşyaların əksini göstərən hamar səth.","güzgü"],
+["H","Sevinc yaratmaq məqsədilə qarşılıqsız verilən əşya.","hədiyyə"],
+["X","Döşəməyə sərilən, toxunmuş və naxışlı örtük.","xalça"],
+["İ","Barama qurdundan alınan incə, parlaq lif.","ipək"],
+["J","Müəyyən fasilələrlə nəşr olunan, məqalələrdən ibarət mətbu nəşr.","jurnal"],
+["K","Oxumaq üçün bir cilddə birləşdirilmiş yazılı və ya çap olunmuş səhifələr.","kitab"],
+["Q","Məkana giriş-çıxışı bağlamaq və açmaq üçün konstruksiya.","qapı"],
+["L","İşıqlandırmaq üçün elektriklə işləyən qurğu.","lampa"],
+["M","Bir şəxsə göndərilmək üçün yazılmış kağız və ya elektron mətn.","məktub"],
+["N","Üzərinə dəri çəkilmiş, vurmaqla səs çıxaran zərb aləti.","nağara"],
+["O","Oturmaq üçün nəzərdə tutulmuş yer və ya əşya.","oturacaq"],
+["Ö","Suda üzən, enli dimdiyi və pərdəli ayaqları olan quş.","ördək"],
+["P","Binanın içərisinə işıq və hava buraxan şüşəli açılış.","pəncərə"],
+["R","İşığın göz vasitəsilə fərqləndirilən görünüş xüsusiyyəti.","rəng"],
+["S","Vaxtı ölçüb göstərən cihaz.","saat"],
+["Ş","Fitil vasitəsilə yandırılaraq işıq verən mumdan hazırlanmış əşya.","şam"],
+["T","Əşyanın çəkisini ölçmək üçün istifadə edilən cihaz.","tərəzi"],
+["U","Öz işığını saçan göy cismi.","ulduz"],
+["Ü","Barmağa taxılan halqa şəklində bəzək əşyası.","üzük"],
+["V","Yazı və ya çap üçün istifadə olunan bir ədəd kağız təbəqəsi.","vərəq"],
+["Y","Bitkinin gövdə və budaqlarında yerləşən, adətən yaşıl olan hissəsi.","yarpaq"],
+["Z","Çalındıqda səs verərək xəbərdarlıq edən alət.","zəng"]
+] as const;
+export const QUESTIONS: Question[] = rows.map(([letter,prompt,answer]) => ({letter,prompt,answer,accepted:[]}));
