@@ -1,6 +1,9 @@
+import {DICTIONARY_ROWS,TRANSLITERATED_ROWS} from './question-bank.ts';
+
 export const LETTERS = [..."ABCÇDEƏFGHXİJKQLMNOÖPRSŞTUÜVYZ"];
 export interface DictionarySource { volume: 1|2|3|4; pdfPage: number; year: 2006 }
-export interface Question { letter: string; prompt: string; answer: string; accepted: string[]; source?: DictionarySource }
+export interface TransliterationSource { language: string; original: string }
+export interface Question { letter: string; prompt: string; answer: string; accepted: string[]; source?: DictionarySource; transliteration?: TransliterationSource }
 
 // Mənbə: Azərbaycan dilinin izahlı lüğəti, Şərq-Qərb, Bakı, 2006.
 // İzahlar istifadəçinin təqdim etdiyi PDF-lərdən götürülüb; yalnız sütun/sətir
@@ -41,3 +44,29 @@ const rows = [
 export const QUESTIONS: Question[] = rows.map(([letter,prompt,answer,volume,pdfPage]) => ({
   letter,prompt,answer,accepted:[],source:{volume,pdfPage,year:2006}
 }));
+
+export const QUESTION_BANK: Question[] = [
+  ...QUESTIONS,
+  ...DICTIONARY_ROWS.map(([letter,prompt,answer,volume,pdfPage])=>({
+    letter,prompt,answer,accepted:[],source:{volume,pdfPage,year:2006 as const}
+  })),
+  ...TRANSLITERATED_ROWS.map(([letter,prompt,answer,language,original])=>({
+    letter,prompt,answer,accepted:[],transliteration:{language,original}
+  }))
+];
+
+// One question per selected letter, in alphabet order. Avoid the immediately
+// preceding round's word whenever the bank contains an alternative.
+export function selectRound(letters: readonly string[]=LETTERS, previousAnswers: readonly string[]=[], random: ()=>number=Math.random, bank: readonly Question[]=QUESTION_BANK): Question[] {
+  const requested=new Set(letters);
+  if(!requested.size||[...requested].some(letter=>!LETTERS.includes(letter)))throw new Error('Hərf seçimi etibarsızdır');
+  const previous=new Set(previousAnswers);
+  return LETTERS.filter(letter=>requested.has(letter)).map(letter=>{
+    const pool=bank.filter(question=>question.letter===letter);
+    if(!pool.length)throw new Error(`Sual tapılmadı: ${letter}`);
+    const alternatives=pool.filter(q=>!previous.has(q.answer));
+    const choices=alternatives.length?alternatives:pool;
+    return choices[Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)))];
+  });
+}
+
