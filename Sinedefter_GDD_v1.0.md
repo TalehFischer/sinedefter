@@ -132,23 +132,21 @@ Aparıcı rejimi onlayn multiplayer deyil: aparıcı və iştirakçılar eyni m�
 - Standart suallar yalnız söz izahı formatında olmalıdır.
 - Tarix, coğrafiya, kino və digər kateqoriyalara ayrıca sual-rejimləri ilk versiyada nəzərdə tutulmur.
 - Çətinlik səviyyəsi filtrləri yoxdur; müxtəlif çətinlikdə sözlər qarışıq təqdim olunur.
-- Başlanğıc hədəfi: hər hərf üçün 50 təsdiqlənmiş sual, ümumilikdə 1 500 sual.
-- Sözlərin və mənaların yoxlanması üçün Azərbaycan dilinin izahlı lüğətindən istifadə edilir.
-- Konkret lüğət nəşri/mənbəsi və istifadə hüququ hələ müəyyən edilməyib. Məzmun hazırlanarkən əvvəlcə hüquqi istifadəyə uyğun, yoxlanılmış mənbə seçilməli; qorunan lüğət tərifləri bütöv şəkildə köçürülməməli, oyun üçün orijinal, aydın və qısa izahlar yazılmalıdır.
-- Sözün izahı verilən hərflə başlayan cavabı yetərli dərəcədə müəyyənləşdirməlidir.
-- Sual mətni cavabı və ya onun açıq şəkildə görünən kökünü birbaşa verməməlidir.
-- Düzgün cavablar və alternativlər orfoqrafik olaraq yoxlanmalıdır.
-- Eyni hərfdə normallaşdırılmış eyni cavabın dublikatları olmamalıdır.
-- Müstəqil məzmun yoxlamasından keçməyən sual istehsal buraxılışına daxil edilməməlidir.
-
-**Vacib:** Bu sənəd 1 500 hazır sualın özü deyil. Onların hazırlanması, mənbə seçimi, keyfiyyət yoxlaması və çətin hərflər üçün real söz ehtiyatının təsdiqlənməsi ayrıca content mərhələsidir; lazım olduqda yalnız təsdiqlənmiş suallar ilə prototip hazırlanacaq.
+- Sözlərin və mənaların mənbəyi istifadəçinin təqdim etdiyi Azərbaycan dilinin izahlı lüğətinin dörd cildidir (Bakı, “Şərq-Qərb”, 2006).
+- Maksimum cavab uzunluğu 10 Unicode hərfi; cavab bir söz olmalıdır. Əvvəlki 8 hərf və hər hərfə 50 sual məhdudiyyəti istifadəçinin yeni tələbi ilə əvəz edilib.
+- Lüğət mətnindən oyun üçün uyğun söz və tam izahlar seçilir, cild və PDF səhifəsi saxlanılır. Az mənbə sözü olan hərflərdə istifadəçinin icazəsi ilə digər dillərdən transliterasiyalar ayrıca siyahıda saxlanıla və onlara orijinal izah yazıla bilər.
+- Sözün izahı verilən hərflə başlayan cavabı yetərli dərəcədə müəyyənləşdirməlidir; cavabın özü birbaşa görünməməlidir.
+- Düzgün cavablar və alternativlər orfoqrafik olaraq yoxlanmalıdır; normallaşdırılmış dublikatlar olmamalıdır.
+- Avtomatik çıxarılmış təriflər ayrıca məzmun yoxlamasına açıqdır; bütün lüğət təriflərinin vizual/manual yoxlanması hələ tamamlanmayıb.
+- Mənbə PDF-lərinin hamıya açıq repoda birbaşa yayımlanması üçün ayrıca paylaşım hüququ nəzərə alınmalıdır; oyunun işləməsi üçün PDF-lərin brauzerdə birbaşa parse edilməsi tələb olunmur.
 
 ### 4.2. Təsadüfi tur
 
-- Hər standart hərf üçün müvafiq sual qrupundan təsadüfi bir sual seçilir.
-- Seçilmiş 30 sual tur boyunca dəyişməz qalır; pas, geri al və səhifə yenilənməsi yeni sual generasiya etməməlidir.
-- Eyni sualın müxtəlif turlarda təkrarlanması ilk versiyada mümkündür.
-- Gələcək üçün qeydə alınmış təkmilləşdirmə: cihaz üzrə son istifadə olunmuş sualları izləmək və təkrarları mümkün qədər azaltmaq.
+- Lüğətin dörd cildindən çıxarılmış strukturlaşdırılmış məlumatlar `public/dictionaries/volume-1.json` … `volume-4.json` fayllarında, ayrıca transliterasiyalar `transliterations.json` faylında saxlanılır.
+- Səhifə açıldıqda oyun JSON fayllarını GitHub Pages-dən oxuyur və hərf/uzunluq meyarları əsasında uyğun sual pool-u yaradır. Əvvəlcədən 50 söz/hərf limiti yoxdur.
+- Başla/Yeni tur əməliyyatında seçilmiş hərflərin hər biri üçün həmin pool-dan təsadüfi bir söz və izah seçilir; mümkün olduqda əvvəlki turdakı söz təkrarlanmır.
+- Seçilmiş suallar tur boyunca dəyişməz qalır; pas, geri al və səhifə yenilənməsi aktiv sessiyanın yeni sual yaratmasına səbəb olmamalıdır. Yenidən başlat eyni dəsti saxlayır.
+- Lüğət faylları yüklənmədikdə aydın xəta və yenidən cəhd imkanı göstərilir.
 
 ### 4.3. Hazır və xüsusi sual dəstləri
 
@@ -356,14 +354,14 @@ Standart sualların cavabları client-side JSON/bundle-da yerləşdiyinə görə
 | AC-20 | Tema və səs | Açıq/tünd tema və səs ayarı işləyir, seçimlər saxlanılır; səsli geri sayım yoxdur. |
 | AC-21 | Tam ekran | Dəstəkləyən brauzerdə tam ekran açılıb bağlanır; digər cihazda oyun pozulmur. |
 | AC-22 | Deployment | GitHub Pages linki brauzerdə açılır, statik resurslar və refresh naviqasiya xətasızdır. |
-| AC-23 | Məzmun | Tam MVP buraxılışı üçün 30 hərfin hər birində 50 unikal və təsdiqlənmiş sual mövcuddur. |
+| AC-23 | Məzmun | Oyun cari lüğət JSON fayllarından dinamik olaraq 30 hərf üçün unikal, maksimum 10 hərfli uyğun sözlər seçir; sabit 50 söz/hərf limiti yoxdur. |
 
 ## 8. İcra mərhələləri
 
 1. **Layihə skeleti:** repository, Vite/TypeScript, əsas UI, app routing, mövzu infrastrukturu və CI.
 2. **Oyun mühərriki:** 30 hərf, timer, state machine, pas, nəticə, fərdi və aparıcı idarəetməsi.
 3. **Sual dəstləri:** bank modeli, təsadüfi seçim, hazır setlər, xüsusi set redaktoru, JSON import/export.
-4. **Məzmun:** lüğət mənbəyinin təsdiqi, orijinal izahların hazırlanması, 1 500 sualın yoxlanılması.
+4. **Məzmun:** lüğət fayllarının hazırlanması, dinamik seçim və məzmunun yoxlanılması.
 5. **Təcrübə və davamlılıq:** tema, səs, mobil görünüş, tam ekran, sessiyanın bərpası və UI testləri.
 6. **Yekun yoxlama və yayım:** qəbul meyarları, production build, GitHub Pages.
 
@@ -388,7 +386,7 @@ Mərhələlərdə demo üçün az miqdarda orijinal, yoxlanılmış nümunə sua
 - Oyun hərfləri 30 olaraq təsdiqlənib; xüsusi turda seçilmiş hərflərdən 1–30 ədəd istifadə oluna bilər. Minimum 1 hərf texniki ehtimaldır, ayrıca biznes qaydası müəyyən edilməyib.
 - Düzəliş xəbərdarlığının dəqiq alqoritmi və minimum dörd simvol həddi texniki ilkin qərardır; testlərdə yanlış müsbət nəticələr izlənilməlidir.
 - Səhifə bağlandıqda işləyən taymerin real-vaxt əsasında davam etməsi fəal taymer qaydasından çıxarılan texniki qərardır.
-- Sual bazasındakı konkret lüğət mənbəyi, istifadə hüquqları və hər bir sözün izahı ayrıca məzmun mərhələsində təsdiqlənməlidir.
+- Lüğət mənbəyi istifadəçi tərəfindən təqdim edilib; PDF-lərin ictimai repoda birbaşa paylaşılması və hər bir çıxarılmış izahın əl ilə yoxlanması ayrıca məzmun mərhələsidir.
 - Dəqiq vizual dizayn, şriftlər, səslər və loqo implementasiya mərhələsində orijinal şəkildə hazırlanacaq.
 - Repository adı, GitHub hesabı və GitHub Pages linki layihənin qurulması zamanı müəyyənləşdiriləcək.
 
