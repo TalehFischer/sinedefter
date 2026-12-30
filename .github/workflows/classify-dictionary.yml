@@ -2,7 +2,7 @@ name: Classify dictionary words
 on:
   push:
     branches: [develop]
-    paths: ['scripts/classify_dictionary.py', '.github/workflows/classify-dictionary.yml']
+    paths: ['scripts/classify_dictionary.py', '.github/workflows/classify-dictionary.yml', 'public/dictionaries/*.json']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,5 +22,13 @@ jobs:
           name: word-metadata
           path: /tmp/word-metadata.json
       - name: Verify committed word metadata
-        run: cmp /tmp/word-metadata.json public/dictionaries/word-metadata.json
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          generated = json.loads(Path('/tmp/word-metadata.json').read_text(encoding='utf-8'))
+          committed = json.loads(Path('public/dictionaries/word-metadata.json').read_text(encoding='utf-8'))
+          assert generated == committed, 'Regenerated metadata differs from committed metadata'
+          print('Metadata verified successfully')
+          PY
 
