@@ -4,7 +4,7 @@ Azərbaycan dilində söz izahları əsasında oynanılan interaktiv viktorina.
 
 ## Layihənin vəziyyəti
 
-Sual bankında 1 500 qeyd (hər hərfə 50) var: 1 475-i izahlı lüğətdən, 25-i isə J hərfi üçün digər dillərdən transliterasiya edilmiş sözlərdir. Hər cavab maksimum 8 hərfdir. Hər yeni turda seçilmiş hərflərin hər biri üçün təsadüfi sual götürülür; əvvəlki turdakı sözlər təkrarlanmır. Hərfləri ayrıca seçmək mümkündür. Lüğətin avtomatik çıxarılmış mətnində mümkün OCR və kodlaşdırma səhvləri üçün əlavə redaktə davam edə bilər; təsdiqlənmiş sinonimlər və hazır dəst redaktoru növbəti mərhələlərdir.
+Oyun hər açılışda `public/dictionaries/` qovluğundakı dörd lüğət JSON faylını və ayrıca transliterasiya faylını oxuyur. Cari məlumatlar 8 268 uyğun sözdən ibarətdir: 8 243 lüğət qeydi, 25 transliterasiya. Maksimum cavab uzunluğu 10 hərfdir. Hər yeni turda seçilmiş hərflərin hər biri üçün cari lüğətdən təsadüfi söz və izah seçilir; mümkün olduqda əvvəlki turdakı sözlər təkrarlanmır. Əvvəlki sabit 50 sual/hərf məhdudiyyəti yoxdur. Mümkün PDF çıxarış xətaları sonrakı məzmun yoxlamasında redaktə oluna bilər; hazır set redaktoru və təsdiqlənmiş sinonimlər növbəti mərhələlərdir.
 
 ## Sənədlər
 
